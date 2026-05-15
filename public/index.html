@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,27 +9,31 @@
     <meta name="apple-mobile-web-app-title" content="Liga Barinas">
     <meta name="application-name" content="Liga Barinas">
     <meta name="theme-color" content="#1a1a2e">
-    
+
     <title>Liga de Fútbol Barinas</title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="./styles/style.css">
 
-    <!-- ✅ FAVICON -->
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
-    <link rel="apple-touch-icon" href="assets/ss5.png">
+    <!-- PWA MANIFEST -->
+    <link rel="manifest" href="./manifest.json">
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
+    <link rel="apple-touch-icon" href="./ss5.png">
 </head>
+
 <body>
     <div id="app">
-        <!-- ✅ HEADER OCULTO SOLO EN CHAT -->
+        <!-- HEADER (Oculto en chat) -->
         <header class="app-header" v-if="currentView !== 'chat'">
             <h1 class="app-title">⚽ Liga Barinas</h1>
-            <img class="bandera" :src="assets.bandera" alt="Escudo Liga Barinas">
+            <img class="bandera" :src="'./ss5.png'" alt="Escudo Liga Barinas">
         </header>
 
         <!-- Vista: HOME -->
@@ -54,7 +59,8 @@
                 <button class="btn-nav" @click="navigateTo('teams')"><i class="bi bi-people"></i></button>
             </nav>
             <div class="content-scroll">
-                <button v-for="(game, index) in games" :key="index" class="btn btn-primary btn-lg btn-block game-btn" @click="selectGameDay(index)">
+                <button v-for="(game, index) in games" :key="index" class="btn btn-primary btn-lg btn-block game-btn"
+                    @click="selectGameDay(index)">
                     <i class="bi bi-calendar-event"></i> Jornada {{ index + 1 }}
                 </button>
             </div>
@@ -68,7 +74,8 @@
                 <div class="spacer"></div>
             </nav>
             <div class="content-scroll">
-                <button v-for="(team, index) in teams" :key="index" class="btn btn-primary btn-lg btn-block team-btn" @click="showTeamInfo(index)">
+                <button v-for="(team, index) in teams" :key="index" class="btn btn-primary btn-lg btn-block team-btn"
+                    @click="showTeamInfo(index)">
                     <i class="bi bi-shield-fill"></i> {{ team.nombre }}
                 </button>
             </div>
@@ -95,7 +102,8 @@
             <div class="content-scroll match-list">
                 <h5 class="mb-3">📅 Encuentros del Equipo</h5>
                 <div v-if="teamMatches.length === 0" class="text-center text-muted py-4">
-                    <i class="bi bi-calendar-x display-4"></i><p class="mt-2">No hay partidos registrados</p>
+                    <i class="bi bi-calendar-x display-4"></i>
+                    <p class="mt-2">No hay partidos registrados</p>
                 </div>
                 <article v-for="(match, idx) in teamMatches" :key="idx" class="match-card">
                     <div class="match-header">
@@ -103,14 +111,20 @@
                         <small class="text-muted">{{ match.fecha }}</small>
                     </div>
                     <div class="match-teams">
-                        <span :class="['team-name', match.esLocal ? 'fw-bold text-primary' : '']">{{ match.esLocal ? selectedTeam?.nombre : match.rival }}</span>
+                        <span :class="['team-name', match.esLocal ? 'fw-bold text-primary' : '']">
+                            {{ match.esLocal ? selectedTeam?.nombre : match.rival }}
+                        </span>
                         <span class="vs">VS</span>
-                        <span :class="['team-name', !match.esLocal ? 'fw-bold text-primary' : '']">{{ !match.esLocal ? selectedTeam?.nombre : match.rival }}</span>
+                        <span :class="['team-name', !match.esLocal ? 'fw-bold text-primary' : '']">
+                            {{ !match.esLocal ? selectedTeam?.nombre : match.rival }}
+                        </span>
                     </div>
                     <div class="match-info">
                         <p><i class="bi bi-geo-alt-fill"></i> {{ match.local }}</p>
                         <p><i class="bi bi-clock"></i> {{ match.Hora }}</p>
-                        <span :class="['badge', match.esLocal ? 'bg-success' : 'bg-secondary']">{{ match.esLocal ? ' Local' : '✈️ Visitante' }}</span>
+                        <span :class="['badge', match.esLocal ? 'bg-success' : 'bg-secondary']">
+                            {{ match.esLocal ? '🏠 Local' : '✈️ Visitante' }}
+                        </span>
                     </div>
                 </article>
             </div>
@@ -146,7 +160,8 @@
                 <div class="spacer"></div>
             </nav>
             <div class="content-scroll">
-                <button v-for="(location, index) in locations" :key="index" class="btn btn-primary btn-lg btn-block location-btn" @click="showLocationMap(index)">
+                <button v-for="(location, index) in locations" :key="index"
+                    class="btn btn-primary btn-lg btn-block location-btn" @click="showLocationMap(index)">
                     <i class="bi bi-pin-map"></i> {{ location.name }}
                 </button>
             </div>
@@ -160,35 +175,44 @@
                 <div class="spacer"></div>
             </nav>
             <div class="content-scroll map-container">
-                <iframe :src="selectedLocation?.URL" width="100%" height="400" frameborder="0" style="border:0; border-radius: 12px;" allowfullscreen loading="lazy"></iframe>
+                <iframe :src="selectedLocation?.URL" width="100%" height="400" frameborder="0"
+                    style="border:0; border-radius: 12px;" allowfullscreen loading="lazy"></iframe>
             </div>
         </main>
 
-        <!-- ✅ VISTA: CHAT CON NAV FIJA Y ADMIN -->
-        <main v-if="currentView === 'chat'" class="view view-chat fade-in">
-            <nav class="sub-nav chat-nav-fixed">
+        <!-- ========================================= -->
+        <!-- VISTA: CHAT (ESTRUCTURA ROBUSTA)          -->
+        <!-- ========================================= -->
+        <main v-if="currentView === 'chat'" class="view view-chat-mode">
+            <!-- 1. Cabecera Fija -->
+            <nav class="chat-header">
                 <button class="btn-nav" @click="navigateTo('home')"><i class="bi bi-arrow-left"></i></button>
                 <h2 class="view-title">💬 Chat</h2>
                 <div class="chat-actions">
-                    <!-- Botón Admin (Solo para fabio) -->
                     <button v-if="isAdmin" class="btn-admin" @click="clearAllMessages" title="Admin: Borrar todo">
                         <i class="bi bi-trash3-fill"></i>
                     </button>
-                    <button v-if="isAuthenticated" class="btn-logout" @click="handleLogout"><i class="bi bi-box-arrow-right"></i></button>
+                    <button v-if="isAuthenticated" class="btn-logout" @click="handleLogout"><i
+                            class="bi bi-box-arrow-right"></i></button>
                 </div>
             </nav>
-            
-            <div class="chat-container chat-container-fixed">
+
+            <!-- 2. Área de Mensajes (Ocupa el resto) -->
+            <div class="chat-body" ref="chatContainer">
                 <div v-if="!isAuthenticated" class="login-prompt">
                     <p>Inicia sesión para participar en el chat</p>
-                    <button class="btn btn-success btn-lg" @click="handleLogin"><i class="bi bi-google"></i> Iniciar con Google</button>
+                    <button class="btn btn-success btn-lg" @click="handleLogin"><i class="bi bi-google"></i> Iniciar con
+                        Google</button>
                 </div>
-                
-                <div v-else id="chat-messages" class="chat-messages" ref="chatContainer">
+
+                <div v-else class="messages-list">
                     <div v-if="Object.keys(chatMessages).length === 0" class="text-center text-muted py-4">
-                        <i class="bi bi-chat-dots display-4"></i><p class="mt-2">No hay mensajes aún. ¡Sé el primero!</p>
+                        <i class="bi bi-chat-dots display-4"></i>
+                        <p class="mt-2">No hay mensajes aún. ¡Sé el primero!</p>
                     </div>
-                    <div v-for="(msg, key) in chatMessages" :key="key" :class="['chat-bubble', msg.isCurrentUser ? 'current-user' : 'other-user']">
+
+                    <div v-for="(msg, key) in chatMessages" :key="key"
+                        :class="['chat-bubble', msg.isCurrentUser ? 'current-user' : 'other-user']">
                         <img v-if="msg.photoURL" :src="msg.photoURL" class="chat-avatar" alt="Avatar">
                         <div v-else class="chat-avatar chat-avatar-default">{{ msg.name.charAt(0).toUpperCase() }}</div>
                         <div class="chat-content">
@@ -198,22 +222,61 @@
                         </div>
                     </div>
                 </div>
-                
-                <form v-if="isAuthenticated" @submit.prevent="sendMessage" class="chat-input-form chat-input-fixed">
-                    <input v-model="newMessage" type="text" placeholder="Escribe un mensaje..." class="form-control" maxlength="500">
-                    <button type="submit" class="btn btn-primary" :disabled="!newMessage.trim()"><i class="bi bi-send"></i></button>
-                </form>
             </div>
+
+            <!-- 3. Input Fijo -->
+            <form v-if="isAuthenticated" @submit.prevent="sendMessage" class="chat-footer">
+                <div class="chat-input-form">
+                    <input v-model="newMessage" type="text" placeholder="Escribe un mensaje..." class="form-control"
+                        maxlength="500">
+                    <button type="submit" class="btn btn-primary" :disabled="!newMessage.trim()"><i
+                            class="bi bi-send"></i></button>
+                </div>
+            </form>
         </main>
 
-        <transition name="fade"><div v-if="isLoading" class="loading-overlay"><div class="spinner"></div><p>Cargando...</p></div></transition>
-        <transition name="slide"><div v-if="errorMessage" class="error-toast" @click="errorMessage = ''"><i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}</div></transition>
+        <!-- Overlays -->
+        <transition name="fade">
+            <div v-if="isLoading" class="loading-overlay">
+                <div class="spinner"></div>
+                <p>Cargando...</p>
+            </div>
+        </transition>
+        <transition name="slide">
+            <div v-if="errorMessage" class="error-toast" @click="errorMessage = ''"><i
+                    class="bi bi-exclamation-triangle"></i> {{ errorMessage }}</div>
+        </transition>
     </div>
 
+    <!-- Firebase & Vue -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://unpkg.com/vue@3.4.21/dist/vue.global.js"></script>
-    <script src="scripts/code.js"></script>
+    <script src="./scripts/code.js"></script>
+
+    <!-- REGISTRO SERVICE WORKER + AUTO-ACTUALIZACIÓN -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => {
+                        console.log('✅ Service Worker registrado');
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    console.log('🔄 Nueva versión detectada. Recargando...');
+                                    window.location.reload();
+                                }
+                            });
+                        });
+                    })
+                    .catch(err => console.error('❌ Error SW:', err));
+            });
+            navigator.serviceWorker.addEventListener('controllerchange', () => { window.location.reload(); });
+        }
+    </script>
 </body>
+
 </html>

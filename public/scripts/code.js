@@ -1,6 +1,5 @@
 const { createApp, ref, computed, onMounted, nextTick, watch } = Vue;
 
-// Configuración Firebase
 const firebaseConfig = {
     apiKey: "AIzaSyCCasyq5zArddUnNy-8GgHAmEokAxKkuSM",
     authDomain: "liga-de-futbol-barinas.firebaseapp.com",
@@ -16,7 +15,6 @@ const database = firebase.database();
 
 createApp({
     setup() {
-        // Estado
         const currentView = ref('home');
         const isLoading = ref(true);
         const errorMessage = ref('');
@@ -31,12 +29,51 @@ createApp({
         const chatMessages = ref({});
         const currentUser = ref(null);
         const chatListenerActive = ref(false);
-        const assets = { bandera: 'ss5.png', logo: 'fl.jpg' };
+        const assets = { bandera: './ss5.png', logo: './fl.jpg' };
 
-        // Computed Properties
+        // ✅ FUNCIÓN CORREGIDA CON DELAYS
+        const scrollToBottom = () => {
+            console.log('📜 Iniciando scroll...');
+
+            nextTick(() => {
+                setTimeout(() => {
+                    if (chatContainer.value) {
+                        // Debug
+                        console.log('📊 Altura total:', chatContainer.value.scrollHeight);
+                        console.log('📊 Altura visible:', chatContainer.value.clientHeight);
+
+                        // Método 1: Scroll directo al máximo
+                        const scrollHeight = chatContainer.value.scrollHeight;
+                        chatContainer.value.scrollTop = scrollHeight;
+
+                        console.log('✅ Scroll a posición:', scrollHeight);
+
+                        // Método 2: Si no funcionó, usar scrollIntoView
+                        setTimeout(() => {
+                            if (chatContainer.value.scrollTop < scrollHeight - 100) {
+                                const messages = chatContainer.value.querySelectorAll('.chat-bubble');
+                                if (messages.length > 0) {
+                                    const lastMsg = messages[messages.length - 1];
+                                    lastMsg.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                                    console.log('✅ Usando scrollIntoView');
+                                }
+                            }
+                        }, 200);
+                    }
+                }, 150);
+
+                // Reintento
+                setTimeout(() => {
+                    if (chatContainer.value) {
+                        chatContainer.value.scrollTop = chatContainer.value.scrollHeight;
+                        console.log('🔄 Reintento scroll');
+                    }
+                }, 400);
+            });
+        };
+
         const isAuthenticated = computed(() => !!currentUser.value);
-        
-        // ✅ ADMIN LOGIC
+
         const isAdmin = computed(() => {
             if (!currentUser.value) return false;
             const name = (currentUser.value.displayName || '').toLowerCase();
@@ -69,7 +106,6 @@ createApp({
             return matches;
         });
 
-        // Métodos
         const navigateTo = (view) => {
             currentView.value = view;
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -102,23 +138,28 @@ createApp({
             } catch (error) {
                 console.error(error);
                 errorMessage.value = 'Error cargando datos';
+                games.value = [{
+                    Fecha: "01-01-2019", partidos: [
+                        { E1: 'Club Italo', E2: 'Barinitas', local: 'Estadio la Carolina', Hora: '9:00am' }
+                    ]
+                }];
+                teams.value = [{ nombre: 'Club Italo', ciudad: 'barinas', categoria: 'liga 1', jugadores: 25 }];
+                locations.value = [{ name: 'Estadio la Carolina', URL: 'https://www.google.com/maps/embed?pb=...' }];
             } finally {
                 isLoading.value = false;
             }
         };
 
-        // ✅ CLEAR ALL MESSAGES (ADMIN)
         const clearAllMessages = async () => {
-            if (!confirm('¿Borrar TODOS los mensajes? Esta acción no se puede deshacer.')) return;
+            if (!confirm('¿Borrar TODOS los mensajes?')) return;
             try {
                 isLoading.value = true;
                 await database.ref('chat').remove();
                 chatMessages.value = {};
-                errorMessage.value = 'Chat limpiado correctamente';
+                errorMessage.value = 'Chat limpiado';
                 setTimeout(() => errorMessage.value = '', 2000);
             } catch (err) {
-                console.error(err);
-                errorMessage.value = 'Error al limpiar chat';
+                errorMessage.value = 'Error al limpiar';
             } finally {
                 isLoading.value = false;
             }
@@ -145,6 +186,7 @@ createApp({
         const setupChatListener = () => {
             if (!currentUser.value || chatListenerActive.value) return;
             const chatRef = database.ref('chat').limitToLast(50);
+
             chatRef.on('value', (snap) => {
                 const data = snap.val() || {};
                 const processed = {};
@@ -158,10 +200,10 @@ createApp({
                         isCurrentUser: msg.userId === currentUser.value?.uid
                     };
                 });
+
                 chatMessages.value = processed;
-                nextTick(() => {
-                    if (chatContainer.value) chatContainer.value.scrollTop = chatContainer.value.scrollHeight;
-                });
+                console.log('💬 Mensajes cargados:', Object.keys(processed).length);
+                scrollToBottom();
                 chatListenerActive.value = true;
             });
         };
@@ -178,22 +220,28 @@ createApp({
                     photoURL: currentUser.value.photoURL || ''
                 });
                 newMessage.value = '';
+                scrollToBottom(); // Scroll después de enviar
             } catch (e) { errorMessage.value = 'Error enviando'; }
         };
 
-        const formatTime = (ts) => ts ? new Date(ts).toLocaleTimeString('es-VE', {hour:'2-digit', minute:'2-digit'}) : '';
+        const formatTime = (ts) => ts ? new Date(ts).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }) : '';
 
-        // Lifecycle
+        watch(currentView, (newView) => {
+            if (newView === 'chat' && currentUser.value) {
+                setupChatListener();
+                setTimeout(() => scrollToBottom(), 200);
+            }
+        });
+
         onMounted(async () => {
             auth.onAuthStateChanged((user) => {
                 currentUser.value = user;
-                if (user && currentView.value === 'chat') setupChatListener();
+                if (user && currentView.value === 'chat') {
+                    setupChatListener();
+                    setTimeout(() => scrollToBottom(), 200);
+                }
             });
             await fetchData();
-        });
-
-        watch(currentView, (newView) => {
-            if (newView === 'chat' && currentUser.value) setupChatListener();
         });
 
         return {
